@@ -1,5 +1,5 @@
 from ..models import Severity, Status
-from .base import Check, Outcome, register
+from .base import Check, Outcome, register, unexpected
 
 _TOOL = "/usr/libexec/ApplicationFirewall/socketfilterfw"
 
@@ -22,4 +22,4 @@ class Firewall(Check):
             return Outcome(Status.FAIL, "The firewall is off.", text)
         if "enabled" in low or "state = 1" in low or "state = 2" in low:
             return Outcome(Status.PASS, "The firewall is on.", text)
-        return Outcome(Status.WARN, "Unexpected firewall output.", text or r.stderr.strip())
+        return unexpected("firewall", text or r.stderr.strip())

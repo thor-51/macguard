@@ -1,5 +1,5 @@
 from ..models import Severity, Status
-from .base import Check, Outcome, register
+from .base import Check, Outcome, register, unexpected
 
 
 @register
@@ -22,4 +22,4 @@ class AutoLogin(Check):
             return Outcome(Status.FAIL, "Automatic login is on.", r.stdout.strip())
         if "does not exist" in r.stderr.lower():
             return Outcome(Status.PASS, "Automatic login is off.")
-        return Outcome(Status.WARN, "Could not read the automatic login setting.", r.stderr.strip())
+        return unexpected("automatic login", r.stderr.strip())

@@ -1,5 +1,5 @@
 from ..models import Severity, Status
-from .base import Check, Outcome, register
+from .base import Check, Outcome, register, unexpected
 
 
 @register
@@ -25,4 +25,4 @@ class SystemIntegrityProtection(Check):
             return Outcome(Status.FAIL, "SIP is off.", text)
         if "enabled" in low:
             return Outcome(Status.PASS, "SIP is on.", text)
-        return Outcome(Status.WARN, "Unexpected SIP output.", text or r.stderr.strip())
+        return unexpected("SIP", text or r.stderr.strip())

@@ -1,7 +1,7 @@
 import re
 
 from ..models import Severity, Status
-from .base import Check, Outcome, register
+from .base import Check, Outcome, register, unexpected
 
 _DOMAIN = "/Library/Preferences/com.apple.SoftwareUpdate"
 _UPDATE = re.compile(r"Title:\s*(.+?),\s*Version:\s*([^,]+)")
@@ -79,4 +79,4 @@ class PendingUpdates(Check):
             return Outcome(Status.WARN, f"{len(found)} {noun} waiting: {names}{more}.", text)
         if "no new software available" in text.lower():
             return Outcome(Status.PASS, "Your Mac is up to date.", text)
-        return Outcome(Status.WARN, "Unexpected output from the update tool.", text)
+        return unexpected("software update", text)

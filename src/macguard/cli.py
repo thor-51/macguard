@@ -83,5 +83,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.open:
             webbrowser.open(target.resolve().as_uri())
 
-    # Exit 1 if any check failed, so scripts and CI can react.
+    # Exit codes: 0 all fine, 1 a check failed, 2 unsupported OS or bad usage,
+    # 3 nothing could be checked at all (every check errored).
+    attempted = [r for r in results if r.status is not Status.SKIPPED]
+    if attempted and all(r.status is Status.ERROR for r in attempted):
+        print(
+            "macguard could not check anything. Is this a supported macOS version? "
+            "Run 'macguard --explain' for details.",
+            file=sys.stderr,
+        )
+        return 3
     return 1 if any(r.status is Status.FAIL for r in results) else 0

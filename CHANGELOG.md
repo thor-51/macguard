@@ -8,3 +8,6 @@
 - Terminal and JSON reports, `--explain` and `--online` flags.
 - Readable HTML report (`--html`, `--open`): one self-contained file, no scripts, works offline.
 - Terminal report lists the top problems first under "Start with these".
+- Extensions check only warns about the clearest high-power access (debugger, proxy, managing
+  other extensions); other notable access stays in the details and JSON.
+- Exit code 3 when nothing could be checked; unrecognized macOS output now says how to report it.

@@ -94,3 +94,21 @@ def test_online_checks_skipped_by_default_and_run_with_flag():
 def test_skipped_checks_are_counted_in_report():
     text = terminal.render(run_checks(FakeSystem(), [NeedsInternet()]), "0.0.0")
     assert "1 skipped." in text
+
+
+def test_exit_code_3_when_nothing_can_be_checked(monkeypatch, capsys):
+    from macguard.checks.firewall import Firewall
+
+    monkeypatch.setattr(cli, "System", lambda: FakeSystem())
+    monkeypatch.setattr("macguard.runner.all_checks", lambda: [FileVault(), Firewall()])
+    monkeypatch.setenv("MACGUARD_ALLOW_ANY_OS", "1")
+    assert cli.main([]) == 3
+    assert "could not check anything" in capsys.readouterr().err
+
+
+def test_exit_code_0_when_some_checks_work(monkeypatch):
+    system = FakeSystem({"fdesetup status": ok("FileVault is On.")})
+    monkeypatch.setattr(cli, "System", lambda: system)
+    monkeypatch.setattr("macguard.runner.all_checks", lambda: [FileVault(), Fine()])
+    monkeypatch.setenv("MACGUARD_ALLOW_ANY_OS", "1")
+    assert cli.main([]) == 0

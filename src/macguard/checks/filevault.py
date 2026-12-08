@@ -1,5 +1,5 @@
 from ..models import Severity, Status
-from .base import Check, Outcome, register
+from .base import Check, Outcome, register, unexpected
 
 
 @register
@@ -20,4 +20,4 @@ class FileVault(Check):
             return Outcome(Status.PASS, "FileVault is on.", text)
         if "filevault is off" in low:
             return Outcome(Status.FAIL, "FileVault is off, so your disk is not encrypted.", text)
-        return Outcome(Status.WARN, "Unexpected FileVault output.", text or r.stderr.strip())
+        return unexpected("FileVault", text or r.stderr.strip())

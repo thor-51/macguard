@@ -41,14 +41,14 @@ def test_debugger_extension_warns_with_name():
 def test_cookies_plus_all_sites_is_flagged_but_cookies_alone_is_not():
     both = {"name": "X", "permissions": ["cookies"], "host_permissions": ["<all_urls>"]}
     only_cookies = {"name": "Y", "permissions": ["cookies"], "host_permissions": ["https://a.com/*"]}
-    assert assess(both)[0] == ["can read your login cookies on every site"]
-    assert assess(only_cookies) == ([], False)
+    assert assess(both) == ([], ["can read your login cookies on every site"], True)
+    assert assess(only_cookies) == ([], [], False)
 
 
 def test_broad_hosts_from_mv2_permissions_and_content_scripts():
-    assert assess({"permissions": ["*://*/*"]})[1] is True
-    assert assess({"content_scripts": [{"matches": ["https://*/*"]}]})[1] is True
-    assert assess({"permissions": ["https://*.example.com/*"]})[1] is False
+    assert assess({"permissions": ["*://*/*"]})[2] is True
+    assert assess({"content_scripts": [{"matches": ["https://*/*"]}]})[2] is True
+    assert assess({"permissions": ["https://*.example.com/*"]})[2] is False
 
 
 def test_localized_name_is_resolved():
@@ -97,3 +97,20 @@ def test_terminal_indents_multiline_summary():
     files = {manifest_path("a" * 32): {"name": "Dbg", "permissions": ["debugger"]}}
     text = terminal.render(run_checks(FakeSystem(files=files), [BrowserExtensions()]), "0")
     assert "\n    - Dbg (Chrome): can control and inspect your tabs (debugger)" in text
+
+
+def test_common_notable_access_does_not_warn_but_is_kept_in_details():
+    password_manager = {
+        "name": "Vault",
+        "permissions": ["nativeMessaging", "clipboardRead", "history", "cookies"],
+        "host_permissions": ["<all_urls>"],
+    }
+    res = run({manifest_path("h" * 32): password_manager})
+    assert res.status is Status.PASS
+    assert "talk to programs" in res.evidence and "[all websites]" in res.evidence
+
+
+def test_only_debugger_proxy_and_management_warn():
+    for perm in ("debugger", "proxy", "management"):
+        res = run({manifest_path("i" * 32): {"name": "T", "permissions": [perm]}})
+        assert res.status is Status.WARN, perm

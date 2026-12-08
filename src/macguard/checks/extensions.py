@@ -58,8 +58,13 @@ def _resolve_name(system, manifest_path: str, manifest: dict) -> Optional[str]:
     return None
 
 
-def assess(manifest: dict) -> Tuple[List[str], bool]:
-    """Return (powerful-access reasons in plain English, has access to every website)."""
+def assess(manifest: dict) -> Tuple[List[str], List[str], bool]:
+    """Return (strong, notable, all_websites).
+
+    strong: access powerful and unusual enough to warn about.
+    notable: worth knowing, but common in password managers, ad blockers and similar,
+    so it is only listed in the details and JSON, never as a warning.
+    """
     perms = {p for p in manifest.get("permissions", []) if isinstance(p, str)}
     hosts = [p for p in perms if "://" in p or p == "<all_urls>"]
     hosts += [h for h in manifest.get("host_permissions", []) if isinstance(h, str)]
@@ -68,22 +73,24 @@ def assess(manifest: dict) -> Tuple[List[str], bool]:
             hosts += [m for m in script.get("matches", []) if isinstance(m, str)]
     broad = any(_is_broad(h) for h in hosts)
 
-    reasons = []
+    strong = []
     if "debugger" in perms:
-        reasons.append("can control and inspect your tabs (debugger)")
+        strong.append("can control and inspect your tabs (debugger)")
     if "proxy" in perms:
-        reasons.append("can reroute your internet traffic (proxy)")
-    if "nativeMessaging" in perms:
-        reasons.append("can talk to programs on your Mac")
+        strong.append("can reroute your internet traffic (proxy)")
     if "management" in perms:
-        reasons.append("can see and disable your other extensions")
+        strong.append("can see and disable your other extensions")
+
+    notable = []
+    if "nativeMessaging" in perms:
+        notable.append("can talk to programs on your Mac")
     if "history" in perms:
-        reasons.append("can read your browsing history")
+        notable.append("can read your browsing history")
     if "clipboardRead" in perms:
-        reasons.append("can read your clipboard")
+        notable.append("can read your clipboard")
     if broad and "cookies" in perms:
-        reasons.append("can read your login cookies on every site")
-    return reasons, broad
+        notable.append("can read your login cookies on every site")
+    return strong, notable, broad
 
 
 @register
@@ -116,14 +123,14 @@ class BrowserExtensions(Check):
                 if key not in newest or vkey > newest[key][0]:
                     newest[key] = (vkey, path)
 
-        entries = []  # (label, reasons, broad)
+        entries = []  # (label, strong, notable, broad)
         for (browser, ext_id), (_, path) in sorted(newest.items()):
             manifest = system.read_json(path)
             if manifest is None:
                 continue
             name = _resolve_name(system, path, manifest) or f"extension {ext_id[:8]}"
-            reasons, broad = assess(manifest)
-            entries.append((f"{name} ({browser})", reasons, broad))
+            strong, notable, broad = assess(manifest)
+            entries.append((f"{name} ({browser})", strong, notable, broad))
 
         if not entries:
             return Outcome(
@@ -133,15 +140,15 @@ class BrowserExtensions(Check):
             )
 
         evidence = "\n".join(
-            f"{label}: {'; '.join(reasons) or 'no unusual access'}"
+            f"{label}: {'; '.join(strong + notable) or 'no unusual access'}"
             f"{' [all websites]' if broad else ''}"
-            for label, reasons, broad in entries
+            for label, strong, notable, broad in entries
         )
-        powerful = [(label, reasons) for label, reasons, _ in entries if reasons]
+        powerful = [(label, strong) for label, strong, _, _ in entries if strong]
         if not powerful:
             return Outcome(
                 Status.PASS,
-                f"{len(entries)} extensions installed; none ask for unusually powerful access.",
+                f"{len(entries)} extensions installed; none ask for the most powerful access.",
                 evidence,
             )
 

@@ -1,7 +1,7 @@
 import re
 
 from ..models import Severity, Status
-from .base import Check, Outcome, register
+from .base import Check, Outcome, register, unexpected
 
 _DELAY = re.compile(r"delay is (\d+) second")
 _WARN_AFTER = 300  # more than 5 minutes: warn
@@ -52,4 +52,4 @@ class ScreenLock(Check):
             return Outcome(Status.PASS, "A password is required immediately.", text)
         if "off" in low:
             return Outcome(Status.FAIL, "Your Mac does not ask for a password after sleep.", text)
-        return Outcome(Status.WARN, "Unexpected screen lock output.", text)
+        return unexpected("screen lock", text)

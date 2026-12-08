@@ -39,7 +39,7 @@ macguard --open      # save the report and open it in your browser
 macguard --list      # list all checks
 ```
 
-Exit code is `1` if any check failed, otherwise `0`.
+Exit codes: `0` all fine, `1` a check failed, `2` unsupported system or bad usage, `3` nothing could be checked.
 
 ## What it checks today
 

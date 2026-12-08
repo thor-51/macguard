@@ -44,6 +44,19 @@ class Check:
         return self.result(self.evaluate(system))
 
 
+ISSUES_URL = "https://github.com/thor-51/macguard/issues"
+
+
+def unexpected(what: str, evidence: str = "") -> Outcome:
+    """Outcome for output we could not understand (often a macOS version we haven't seen)."""
+    return Outcome(
+        Status.WARN,
+        f"macOS gave an answer macguard doesn't understand, so it can't tell. Please report it "
+        f"at {ISSUES_URL} and include the output of 'macguard --explain' ({what}).",
+        evidence,
+    )
+
+
 _REGISTRY: List[Type[Check]] = []
 
 

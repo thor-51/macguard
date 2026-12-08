@@ -1,5 +1,5 @@
 from ..models import Severity, Status
-from .base import Check, Outcome, register
+from .base import Check, Outcome, register, unexpected
 
 
 @register
@@ -23,4 +23,4 @@ class Gatekeeper(Check):
             return Outcome(Status.PASS, "Gatekeeper is on.", text)
         if "assessments disabled" in low:
             return Outcome(Status.FAIL, "Gatekeeper is off, so any app can open.", text)
-        return Outcome(Status.WARN, "Unexpected Gatekeeper output.", text)
+        return unexpected("Gatekeeper", text)

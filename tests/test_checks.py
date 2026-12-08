@@ -62,3 +62,10 @@ def test_check_outcomes(check_cls, key, result, expected):
 def test_missing_command_is_error_not_crash(check_cls):
     res = check_cls().run(FakeSystem({}))  # every command "not found"
     assert res.status is Status.ERROR
+
+
+def test_unexpected_output_tells_user_how_to_report():
+    res = FileVault().run(FakeSystem({"fdesetup status": ok("???")}))
+    assert res.status is Status.WARN
+    assert "github.com/thor-51/macguard/issues" in res.summary
+    assert "macguard --explain" in res.summary
