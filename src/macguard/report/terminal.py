@@ -47,6 +47,13 @@ def render(
         lines.append(f"{fails} {'issue needs' if fails == 1 else 'issues need'} your attention.")
     lines.append("")
 
+    problems = [r for r in ordered if r.status in (Status.FAIL, Status.WARN)]
+    if len(problems) >= 2:
+        lines.append("Start with these:")
+        for i, r in enumerate(problems[:3], 1):
+            lines.append(f"  {i}. {r.title}")
+        lines.append("")
+
     for r in ordered:
         icon = _paint(_ICON[r.status], r.status, color)
         if r.status in (Status.PASS, Status.SKIPPED):

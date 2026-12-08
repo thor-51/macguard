@@ -34,6 +34,8 @@ macguard             # run the checkup
 macguard --explain   # also show the exact commands each check ran
 macguard --online    # also look for waiting macOS updates (contacts Apple)
 macguard --json      # machine-readable output
+macguard --html      # also save a readable report (macguard-report.html)
+macguard --open      # save the report and open it in your browser
 macguard --list      # list all checks
 ```
 

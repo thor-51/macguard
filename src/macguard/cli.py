@@ -3,12 +3,14 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import webbrowser
+from pathlib import Path
 from typing import List, Optional
 
 from . import __version__
 from .checks.base import all_checks
 from .models import Status
-from .report import json_out, terminal
+from .report import html_out, json_out, terminal
 from .runner import run_checks
 from .system import System
 
@@ -29,6 +31,18 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also run checks that make macOS contact Apple (e.g. pending updates)",
     )
+    p.add_argument(
+        "--html",
+        nargs="?",
+        const="macguard-report.html",
+        metavar="FILE",
+        help="also save an easy-to-read report (default: macguard-report.html)",
+    )
+    p.add_argument(
+        "--open",
+        action="store_true",
+        help="save the HTML report and open it in your browser",
+    )
     p.add_argument("--list", action="store_true", help="list available checks and exit")
     p.add_argument("--version", action="version", version=f"macguard {__version__}")
     return p
@@ -47,13 +61,27 @@ def main(argv: Optional[List[str]] = None) -> int:
         print("macguard currently supports macOS only.", file=sys.stderr)
         return 2
 
-    results = run_checks(System(), online=args.online)
+    system = System()
+    results = run_checks(system, online=args.online)
 
     if args.json:
         print(json_out.render(results, __version__))
     else:
         color = sys.stdout.isatty() and "NO_COLOR" not in os.environ
         print(terminal.render(results, __version__, explain=args.explain, color=color), end="")
+
+    html_path = args.html or ("macguard-report.html" if args.open else None)
+    if html_path:
+        target = Path(html_path)
+        generated = system.now().strftime("%d %b %Y, %H:%M")
+        try:
+            target.write_text(html_out.render(results, __version__, generated), encoding="utf-8")
+        except OSError as exc:
+            print(f"Could not save the report: {exc}", file=sys.stderr)
+            return 2
+        print(f"\nReport saved to {target.resolve()}", file=sys.stderr if args.json else sys.stdout)
+        if args.open:
+            webbrowser.open(target.resolve().as_uri())
 
     # Exit 1 if any check failed, so scripts and CI can react.
     return 1 if any(r.status is Status.FAIL for r in results) else 0
