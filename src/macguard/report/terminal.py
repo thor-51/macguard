@@ -53,7 +53,8 @@ def render(
             lines.append(f"{icon} {r.title}: {r.summary}")
         else:
             lines.append(f"{icon} {r.title} [{r.severity.label}]")
-            lines.append(f"    {r.summary}")
+            for part in r.summary.splitlines():
+                lines.append(f"    {part}")
             if r.why:
                 lines.append(f"    Why it matters: {r.why}")
             if r.fix and r.status in (Status.FAIL, Status.WARN):

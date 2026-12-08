@@ -32,7 +32,7 @@ Then:
 
 Useful extras on the `system` object: `system.run(cmd, timeout=...)` for slow commands,
 `system.port_open(port)` to see if a local service is listening, and `system.now()` for
-time-based checks. If your check makes macOS contact the internet, set `online = True`
+time-based checks, and `system.glob(pattern)` / `system.read_json(path)` to read small files. If your check makes macOS contact the internet, set `online = True`
 on the class so it only runs with `--online`.
 
 Rules: read-only, no sudo, never run user-supplied strings, and use the `system`

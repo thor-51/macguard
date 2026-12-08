@@ -60,6 +60,11 @@ def test_pending_updates_found():
     assert "Safari 27.2" in res.summary
 
 
+def test_pending_updates_does_not_repeat_the_version():
+    res = PendingUpdates().run(FakeSystem({"softwareupdate -l": ok(REAL_UPDATES)}))
+    assert "macOS Tahoe 26.7.3," in res.summary or res.summary.count("26.7.3") == 1
+
+
 def test_pending_updates_none():
     out = ok("", "Software Update Tool\n\nFinding available software\nNo new software available.")
     res = PendingUpdates().run(FakeSystem({"softwareupdate -l": out}))

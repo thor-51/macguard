@@ -16,8 +16,8 @@ problems first.
 ## Install (from source, for now)
 
 ```bash
-git clone https://github.com/thor-51/macguard.git
-cd macguard
+git clone https://github.com/thor-51/MacGuard.git
+cd MacGuard
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 macguard
@@ -49,8 +49,9 @@ Exit code is `1` if any check failed, otherwise `0`.
 | Screen lock | Limits how long an unattended Mac stays usable |
 | Remote access and sharing | Fewer open doors into your Mac |
 | Backups (Time Machine) | Your safety net against ransomware, theft, and disk failure |
+| Browser extensions (Chrome, Brave, Edge, Arc, Vivaldi) | Flags extensions with unusually powerful access. Reads only each extension's manifest file, never your browsing data |
 
-Planned: browser extension review.
+Planned: Safari and Firefox extensions.
 
 ## Contributing
 

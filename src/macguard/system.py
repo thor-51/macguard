@@ -7,11 +7,14 @@ machine. Everything it does is recorded in `log` and shown by `--explain`.
 
 from __future__ import annotations
 
+import glob as _glob
+import json
+import os
 import socket
 import subprocess
 from dataclasses import dataclass
 from datetime import datetime
-from typing import List, Optional, Sequence
+from typing import Any, Dict, List, Optional, Sequence
 
 
 @dataclass
@@ -59,6 +62,21 @@ class System:
                 return True
         except OSError:
             return False
+
+    def glob(self, pattern: str) -> List[str]:
+        """List files matching a pattern (a leading ~ is expanded). Reads no contents."""
+        pattern = os.path.expanduser(pattern)
+        self.log.append(f"scan {pattern}")
+        return sorted(_glob.glob(pattern))
+
+    def read_json(self, path: str) -> Optional[Dict[str, Any]]:
+        """Read one small JSON file. Returns None if it is missing or unreadable."""
+        try:
+            with open(path, encoding="utf-8-sig") as handle:
+                data = json.load(handle)
+        except (OSError, ValueError):
+            return None
+        return data if isinstance(data, dict) else None
 
     def now(self) -> datetime:
         return datetime.now()

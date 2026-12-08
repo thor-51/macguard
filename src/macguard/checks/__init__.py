@@ -3,6 +3,7 @@ import importlib
 _MODULES = (
     "autologin",
     "backups",
+    "extensions",
     "filevault",
     "firewall",
     "gatekeeper",

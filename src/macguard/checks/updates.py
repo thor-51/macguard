@@ -71,7 +71,9 @@ class PendingUpdates(Check):
         text = (r.stdout + "\n" + r.stderr).strip()
         found = _UPDATE.findall(text)
         if found:
-            names = ", ".join(f"{t.strip()} {v.strip()}" for t, v in found[:4])
+            names = ", ".join(
+                t.strip() if v.strip() in t else f"{t.strip()} {v.strip()}" for t, v in found[:4]
+            )
             more = f" (+{len(found) - 4} more)" if len(found) > 4 else ""
             noun = "update is" if len(found) == 1 else "updates are"
             return Outcome(Status.WARN, f"{len(found)} {noun} waiting: {names}{more}.", text)
