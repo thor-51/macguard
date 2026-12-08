@@ -1,5 +1,7 @@
 # macguard
 
+![CI](https://github.com/thor-51/macguard/actions/workflows/ci.yml/badge.svg)
+
 A read-only, plain-English security checkup for your Mac.
 
 macguard inspects your actual settings (not a questionnaire), then tells you what
@@ -10,6 +12,8 @@ problems first.
 - **Offline by default:** macguard makes no network connections and sends no telemetry. The optional `--online` flag asks macOS's own `softwareupdate` tool to contact Apple to look for waiting updates.
 - **No sudo:** checks that need admin rights are skipped, not forced.
 - **Transparent:** `macguard --explain` shows every command it ran.
+
+![macguard report](docs/screenshot.png)
 
 > Status: early development (v0.1). Not yet on PyPI or Homebrew.
 
