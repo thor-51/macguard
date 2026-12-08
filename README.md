@@ -16,8 +16,8 @@ problems first.
 ## Install (from source, for now)
 
 ```bash
-git clone https://github.com/thor-51/MacGuard.git
-cd MacGuard
+git clone https://github.com/thor-51/macguard.git
+cd macguard
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 macguard
