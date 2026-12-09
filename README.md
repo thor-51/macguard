@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/thor-51/macguard/actions/workflows/ci.yml/badge.svg)
 
-A read-only, plain-English security checkup for your Mac.
+A read-only, plain-English security checkup for your Mac. 
 
 macguard inspects your actual settings (not a questionnaire), then tells you what
 is wrong, why it matters, and exactly how to fix it, with the most important
