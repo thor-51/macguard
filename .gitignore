@@ -7,3 +7,6 @@ dist/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
+
+# Generated reports describe your own machine: never commit them
+macguard-report.html
